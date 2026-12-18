@@ -60,7 +60,7 @@ const obterClassePill = (status) => {
         return 'gray-pill';
     else if (status == 'Cancelado')
         return 'red-pill'
-    else if (status == 'Backlog')
+    else if (status == 'Interesse')
         return 'gray-pill'
     else if (status == 'Wishlist')
         return 'gray-pill'

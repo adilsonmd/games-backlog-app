@@ -1,5 +1,5 @@
 const statusCompra = {
-    "Backlog": "gray-pill",
+    "Interesse": "gray-pill",
     "Wishlist": "gray-pill",
     "Pré-venda": "blue-pill",
     "Adquirido": "green-pill",
