@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import AuthService from '@/services/AuthService';
+import { startSession } from '@/services/session';
 
 const router = useRouter();
 const username = ref('');
@@ -10,7 +11,7 @@ const error = ref('');
 const isLoading = ref(false);
 
 const handleLogin = async () => {
-    isLoading.ref = true;
+    isLoading.value = true;
     error.value = '';
     
     try {
@@ -18,7 +19,7 @@ const handleLogin = async () => {
         
         // Agora 'response' existe e contém o que a API mandou (Status 200)
         if (response && response.data.token) {
-            localStorage.setItem('token', response.data.token);
+            startSession(response.data.token);
             router.push('/biblioteca');
         }
     } catch (err) {

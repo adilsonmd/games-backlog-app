@@ -2,6 +2,7 @@ import axios from 'axios';
 import App from './App.vue'
 import router from './router'
 import { createApp } from 'vue'
+import { clearSession } from './services/session'
 import 'bootstrap-icons/font/bootstrap-icons.css'
 
 const app = createApp(App)
@@ -22,8 +23,8 @@ axios.interceptors.response.use(
   error => {
     if (error.response && (error.response.status === 401 || error.response.status === 403)) {
       // Se a API retornar "Não Autorizado", limpamos tudo e mandamos para o Login
-      localStorage.removeItem('token');
-      router.push('login');
+      clearSession();
+      router.push('/login');
     }
     return Promise.reject(error);
   }

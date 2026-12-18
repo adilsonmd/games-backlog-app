@@ -10,6 +10,7 @@ import CollectionPage from '@/Games/CollectionPage.vue'
 
 import { createRouter, createWebHistory } from 'vue-router'
 import TimeLinePage from '@/Games/TimeLine/TimeLinePage.vue'
+import { isAuthenticated } from '@/services/session'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -66,6 +67,11 @@ const router = createRouter({
     component: SettingsPage,
   },
 ],
+});
+
+router.beforeEach((to) => {
+  if (to.meta.requiresAuth !== false && !isAuthenticated.value) return { name: 'LoginPage' };
+  if (to.name === 'LoginPage' && isAuthenticated.value) return { name: 'Biblioteca' };
 });
 
 export default router

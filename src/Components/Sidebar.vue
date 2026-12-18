@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'; // Importar ref
 import { useRoute, useRouter } from 'vue-router';
+import { clearSession } from '@/services/session';
 const route = useRoute();
 const router = useRouter();
 
@@ -18,7 +19,7 @@ const sidebarItens = ref([
 const isActive = (path) => route.path === path;
 
 const handleLogout = () => {
-  localStorage.removeItem('token');
+  clearSession();
   router.push('/login');
 };
 
