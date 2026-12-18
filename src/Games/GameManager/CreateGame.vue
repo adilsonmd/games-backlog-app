@@ -209,6 +209,7 @@ watch(() => props.isOpen, (newVal) => {
                     <label class="text-[11px] uppercase tracking-wider text-gray-500 font-bold ml-1">Estado</label>
                     <select v-model="newGame.statusCompra"
                         class="bg-[#252525] border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 focus:border-blue-500 outline-none transition-all">
+                        <option value="Backlog">Backlog</option>
                         <option value="Wishlist" selected>Wishlist</option>
                         <option value="Pre-venda">Pré-venda</option>
                         <option value="Adquirido">Adquirido</option>

@@ -6,6 +6,7 @@ const emit = defineEmits(['paginationChanged', 'search']);
 const searchQuery = ref('');
 
 const optionsStatusCompra = [
+  { key: 'Backlog', value: 'Backlog' },
   { key: 'Wishlist', value: 'Wishlist' },
   { key: 'Pre-venda', value: 'Pré-venda' },
   { key: 'Adquirido', value: 'Adquirido' },
