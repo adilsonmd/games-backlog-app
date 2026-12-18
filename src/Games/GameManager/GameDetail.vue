@@ -106,7 +106,7 @@ const handleConfirm = () => {
             <hr class="border-gray-800 my-4">
 
 
-            <GaleryComponent :game-id="game._id" @image-added="handleImageAdded"></GaleryComponent>
+            <GaleryComponent :game-id="game._id" :igdb-id="game.igdb_id" @image-added="handleImageAdded"></GaleryComponent>
 
 
             <hr class="border-gray-800 my-4">

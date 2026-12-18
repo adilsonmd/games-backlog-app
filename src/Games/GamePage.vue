@@ -198,7 +198,7 @@ onMounted(async () => {
 
         <section id="gallery-section">
             <div class="my-3">
-                <GaleryComponent :game-id="game._id" @image-added="handleImageAdded"></GaleryComponent>
+                <GaleryComponent :game-id="game._id" :igdb-id="game.igdb_id" @image-added="handleImageAdded"></GaleryComponent>
             </div>
         </section>
         <section id="comment-section ">

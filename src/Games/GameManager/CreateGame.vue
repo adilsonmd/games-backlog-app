@@ -23,13 +23,15 @@ const emit = defineEmits(['create-game', 'edit-game', 'close']);
 const isIGDBModalOpen = ref(false);
 
 const igdbGames = ref([]);
-const selectedIGDBGame = ref({});
+const selectedIGDBGame = ref(null);
+const isSearchingIGDB = ref(false);
 
 const newGame = ref({
     igdb_id: null,
     psn_id: null,
     steam_id: null,
     titulo: '',
+    urlImagem: null,
     statusCompra: 'Wishlist',
     status: 'Backlog',
     lancamento: '',
@@ -67,27 +69,27 @@ const getGameDetails = async () => {
 };
 
 const searchIGDBByTitle = async () => {
-    try {
+    if (!newGame.value.titulo || newGame.value.titulo.trim() === '') {
+        alert("Título do jogo está vazio. Não é possível buscar no IGDB.");
+        return;
+    }
 
+    try {
+        isSearchingIGDB.value = true;
+        selectedIGDBGame.value = null;
+        igdbGames.value = [];
         isIGDBModalOpen.value = true;
 
-        if (!newGame.value.titulo || newGame.value.titulo.trim() === '') {
-            alert("Título do jogo está vazio. Não é possível buscar no IGDB.");
-            return;
-        }
+        const igdbData = await IGDBService.searchGame(newGame.value.titulo, 10);
+        igdbGames.value = igdbData;
 
-        const igdbData = await IGDBService.searchGame(newGame.value.titulo);
-        console.log("Dados IGDB encontrados: ", igdbData);
-
-        if (igdbData && igdbData.length > 0) {
-            //newGame.value.igdb_id = igdbData[0].id;
-            igdbGames.value = igdbData
-        } else {
+        if (!igdbData || igdbData.length === 0) {
             alert("Nenhum jogo encontrado no IGDB com esse título.");
         }
-
     } catch (error) {
         console.error("Erro ao buscar dados do IGDB: ", error);
+    } finally {
+        isSearchingIGDB.value = false;
     }
 };
 
@@ -97,10 +99,18 @@ const handleIGDBSelection = async () => {
         return;
     }
 
-    console.log("Jogo IGDB selecionado: ", selectedIGDBGame.value);
-    newGame.value.igdb_id = selectedIGDBGame.value.id;
+    newGame.value.igdb_id = selectedIGDBGame.value.igdb_id || selectedIGDBGame.value.id;
+    if (selectedIGDBGame.value.coverUrl) {
+        newGame.value.urlImagem = selectedIGDBGame.value.coverUrl;
+    }
+    if (!newGame.value.lancamento && selectedIGDBGame.value.first_release_date) {
+        newGame.value.lancamento = new Date(selectedIGDBGame.value.first_release_date * 1000)
+            .toISOString()
+            .split('T')[0];
+    }
+
     isIGDBModalOpen.value = false;
-}
+};
 
 
 const flagGameForGirlfriend = async (game) => {
@@ -120,6 +130,7 @@ watch(() => props.isOpen, (newVal) => {
             psn_id: null,
             steam_id: null,
             titulo: '',
+            urlImagem: null,
             statusCompra: 'Wishlist',
             status: 'Backlog',
             lancamento: '',
@@ -184,6 +195,14 @@ watch(() => props.isOpen, (newVal) => {
                         Jogo</label>
                     <input v-model="newGame.titulo" type="text" placeholder="Digite o nome completo..."
                         class="bg-[#252525] border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 focus:border-blue-500 outline-none transition-all placeholder:text-gray-600">
+                </div>
+
+                <div v-if="newGame.urlImagem" class="flex items-center gap-3 p-2 rounded-md bg-[#252525] border border-gray-700">
+                    <img :src="newGame.urlImagem" alt="Capa IGDB" class="w-14 h-20 object-cover rounded" />
+                    <div class="flex flex-col gap-1 min-w-0">
+                        <span class="text-xs font-semibold text-gray-200">Capa vinculada (IGDB)</span>
+                        <span class="text-[11px] text-gray-400 truncate">{{ newGame.urlImagem }}</span>
+                    </div>
                 </div>
                 <div class="flex flex-col gap-1.5">
 
@@ -287,28 +306,32 @@ watch(() => props.isOpen, (newVal) => {
     <MyModal :is-open="isIGDBModalOpen" @close="isIGDBModalOpen = false" :title="'Selecionar Jogo do IGDB'"
         key="MODAL_IGDB">
         <slot>
-            <div class="p-4">
-                <!-- Conteúdo do modal IGDB aqui -->
+            <div class="p-4 max-h-96 overflow-y-auto">
+                <p v-if="isSearchingIGDB" class="text-sm text-gray-400">Buscando na IGDB...</p>
 
-                <template v-if="igdbGames && igdbGames.length > 0">
-                    <ul>
-                        <li v-for="(game, index) in igdbGames" :key="'igdb-' + index">
+                <template v-else-if="igdbGames && igdbGames.length > 0">
+                    <ul class="space-y-2">
+                        <li v-for="(game, index) in igdbGames" :key="'igdb-' + (game.igdb_id || index)"
+                            class="flex items-center gap-3 p-2 rounded border border-gray-800 hover:border-gray-600">
                             <input :id="'igdbcheck-' + game.id" type="radio" name="igdb-group" :value="game"
-                                v-model="selectedGame" class="w-4 h-4 cursor-pointer">
-                            <label :for="'igdbcheck-' + game.id" class="cursor-pointer select-none">
-                                {{ game.name }} -
-                                <span class="text-gray-400 text-xs">
-                                    ({{game.platforms.map(x => x.abbreviation).join(', ')}})
-                                </span>
+                                v-model="selectedIGDBGame" class="w-4 h-4 cursor-pointer">
+                            <img v-if="game.coverUrl" :src="game.coverUrl" :alt="game.name"
+                                class="w-10 h-14 object-cover rounded flex-shrink-0" />
+                            <label :for="'igdbcheck-' + game.id" class="cursor-pointer select-none flex-1">
+                                <div class="text-sm font-medium text-gray-200">{{ game.name }}</div>
+                                <div v-if="game.platforms?.length" class="text-gray-400 text-xs">
+                                    {{ game.platforms.map(x => x.abbreviation).filter(Boolean).join(', ') }}
+                                </div>
                             </label>
                         </li>
                     </ul>
                 </template>
+                <p v-else class="text-sm text-gray-500">Nenhum resultado encontrado.</p>
             </div>
 
-            <div class="flex flex-rol">
-                <button @click="handleIGDBSelection()"
-                    class="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2 rounded text-xs font-bold shadow-lg shadow-blue-900/20 transition-all flex items-center gap-2">
+            <div class="flex flex-rol justify-end px-4 pb-2">
+                <button @click="handleIGDBSelection()" :disabled="!selectedIGDBGame"
+                    class="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white px-5 py-2 rounded text-xs font-bold shadow-lg shadow-blue-900/20 transition-all flex items-center gap-2">
                     Selecionar Jogo
                 </button>
             </div>
