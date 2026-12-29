@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from "vue";
+import { computed } from "vue";
 
 const props = defineProps(
     {
@@ -16,30 +16,20 @@ const props = defineProps(
 
 const emit = defineEmits(['sort-changed']);
 
-/* { index: 1, field: 'titulo' } */
-const activeSort = ref({ index: 0, field: 'titulo' });
+// Coluna ordenada no momento
+const activeCol = computed(() => props.table.find(x => x.sort));
 
 const changeFilterDirection = (col) => {
     try {
 
-        if (col.field === activeSort.value.field) {
-
-            let direction = props.table[activeSort.value.index].direction == 'asc' ? 'desc' : 'asc';
-
-            props.table[activeSort.value.index].direction = direction;
+        if (col.sort) {
+            col.direction = col.direction == 'asc' ? 'desc' : 'asc';
         }
         else {
-            // Encontra o filtro atual
-            props.table[activeSort.value.index].sort = false;
-            props.table[activeSort.value.index].direction = 'asc';
+            if (activeCol.value) activeCol.value.sort = false;
 
-            let idx = props.table.findIndex(x => x.field == col.field);
-            if (idx !== -1) {
-                props.table[idx].sort = true;
-                props.table[idx].direction = 'asc';
-
-                activeSort.value = { index: idx, field: props.table[idx].field };
-            }
+            col.sort = true;
+            col.direction = 'asc';
         }
     }
     catch (error) { }
@@ -49,9 +39,6 @@ const changeFilterDirection = (col) => {
 
 }
 
-onMounted(() => {
-
-})
 </script>
 <template>
     <thead v-if="props.table">

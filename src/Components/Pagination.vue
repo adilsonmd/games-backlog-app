@@ -1,9 +1,14 @@
 <script setup>
-import { ref } from "vue";
+import { ref, watch } from "vue";
 const props = defineProps(['query']);
 const emit = defineEmits(['paginationChanged', 'search']);
 
 const searchQuery = ref('');
+
+// Mostra no campo a busca que veio da URL
+watch(() => props.query?.search, (search) => {
+  searchQuery.value = search ?? '';
+}, { immediate: true });
 
 const optionsStatusCompra = [
   { key: 'Interesse', value: 'Interesse' },

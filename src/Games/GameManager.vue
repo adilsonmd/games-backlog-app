@@ -1,6 +1,6 @@
 <script setup>
 
-import { useRoute, useRouter } from "vue-router";
+import { onBeforeRouteUpdate, useRoute, useRouter } from "vue-router";
 import { ref, onMounted, } from "vue";
 import GamesService from '@/services/GamesService';
 import Pagination from "@/Components/Pagination.vue"
@@ -21,6 +21,7 @@ const query = ref({
     lastPage: false,
     orderby: 'titulo',
     direction: 'asc',
+    search: '',
     midia: '',
     status: '',
     statusCompra: '',
@@ -76,29 +77,59 @@ const fetchGames = async () => {
     }
 }
 
-const search = async (search) => {
-    query.value.search = search;
-    await fetchGames();
+const PAGE_SIZES = [25, 50, 100];
+const TEXT_FILTERS = ['search', 'midia', 'statusCompra', 'status'];
+
+/**
+ * Filtros da tela no formato da URL. Os que estão vazios ficam de fora.
+ */
+const getRouteQuery = () => {
+    const { page, limit, orderby, direction } = query.value;
+    const filters = TEXT_FILTERS
+        .filter(name => query.value[name])
+        .map(name => [name, query.value[name]]);
+
+    return { page, limit, orderby, direction, ...Object.fromEntries(filters) };
 }
 
 /**
- * Altera a URL de query da página para os valores passados
+ * Preenche os filtros da tela com o que está na URL
  */
-const changeRouteQuery = (page, orderby, direction) => {
-    router.push({
-        path: route.path,
-        query: { page, orderby, direction }
+const applyRouteQuery = (routeQuery) => {
+    const text = (name) => typeof routeQuery[name] === 'string' ? routeQuery[name] : '';
+    const page = Number(text('page'));
+    const limit = Number(text('limit'));
+
+    query.value.page = Number.isInteger(page) && page > 0 ? page : 0;
+    query.value.limit = PAGE_SIZES.includes(limit) ? limit : PAGE_SIZES[0];
+    query.value.orderby = text('orderby') || 'titulo';
+    query.value.direction = text('direction') === 'desc' ? 'desc' : 'asc';
+    TEXT_FILTERS.forEach(name => { query.value[name] = text(name); });
+
+    // Seta de ordenação no cabeçalho da tabela
+    table.value.filter(col => !col.isAction).forEach(col => {
+        col.sort = col.field === query.value.orderby;
+        col.direction = col.sort ? query.value.direction : 'asc';
     });
 }
 
-const callListOfGames = async () => {
-    changeRouteQuery(
-        query.value.page,
-        query.value.orderby,
-        query.value.direction
-    );
+// Mudou a URL (filtro novo, voltar ou avançar do navegador): busca com os filtros dela
+onBeforeRouteUpdate((to) => {
+    applyRouteQuery(to.query);
+    fetchGames();
+});
 
-    await fetchGames();
+const callListOfGames = async () => {
+    // Quando a URL não muda, o vue-router devolve uma falha e não dispara o onBeforeRouteUpdate
+    const unchanged = await router.push({ path: route.path, query: getRouteQuery() });
+    if (unchanged) await fetchGames();
+}
+
+const search = async (search) => {
+    query.value.search = search;
+    // O resultado novo pode ter menos páginas que a atual
+    query.value.page = 0;
+    await callListOfGames();
 }
 
 const closeModal = () => {
@@ -184,12 +215,8 @@ const removeGame = async (gameId) => {
 }
 
 onMounted(async () => {
-    query.value.page = Number(route.query.page ?? 0) || 0;
-    query.value.orderby = route.query.orderby ?? "titulo";
-    query.value.direction = route.query.direction ?? "asc";
-
-    await callListOfGames();
-
+    applyRouteQuery(route.query);
+    await fetchGames();
 });
 
 </script>

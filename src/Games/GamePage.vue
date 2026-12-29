@@ -15,6 +15,10 @@ import PlayingComponent from '@/Components/PlayingComponent.vue';
 
 const route = useRoute();
 
+// Quem veio da biblioteca volta para ela com os mesmos filtros
+const previousUrl = window.history.state?.back;
+const libraryUrl = previousUrl?.startsWith('/biblioteca?') ? previousUrl : '/biblioteca';
+
 const game = ref(null);
 const images = ref([]);
 const isLoading = ref(true);
@@ -115,7 +119,7 @@ onMounted(async () => {
         </div>
 
         <div class="relative px-4 pb-12 pt-4 sm:px-8 lg:px-12 lg:pt-7">
-            <router-link to="/biblioteca"
+            <router-link :to="libraryUrl"
                 class="button button-color ml-14 gap-2 no-underline lg:ml-0">
                 <i class="bi bi-arrow-left"></i>Biblioteca
             </router-link>
