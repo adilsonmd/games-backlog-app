@@ -28,7 +28,7 @@ const nextGame = computed(() => upcoming.value[0] ?? null);
 
 const summary = computed(() => {
     const total = upcoming.value.length;
-    const parts = [total === 1 ? '1 jogo da wishlist por vir' : `${total} jogos da wishlist por vir`];
+    const parts = [total === 1 ? '1 jogo por vir' : `${total} jogos por vir`];
     if (released.value.length) {
         parts.push(released.value.length === 1 ? '1 já lançado' : `${released.value.length} já lançados`);
     }
@@ -115,7 +115,7 @@ onMounted(loadGames);
 
         <p v-else-if="!games.length"
             class="rounded-lg border border-dashed border-gray-700 px-4 py-16 text-center text-gray-400">
-            Nenhum jogo da wishlist tem data de lançamento. Preencha a data no cadastro do jogo para vê-lo aqui.
+            Nenhum jogo na wishlist ou em pré-venda tem data de lançamento. Preencha a data no cadastro do jogo para vê-lo aqui.
         </p>
 
         <div v-else class="grid gap-10 xl:grid-cols-[minmax(260px,340px)_minmax(0,1fr)]">
@@ -133,12 +133,12 @@ onMounted(loadGames);
                         </p>
                         <p class="mt-2 text-4xl font-bold tabular-nums text-gray-100">{{ countdown(nextGame.daysLeft) }}</p>
                     </router-link>
-                    <p v-else class="text-gray-300">Nenhum lançamento futuro na wishlist.</p>
+                    <p v-else class="text-gray-300">Nenhum lançamento futuro.</p>
                 </section>
 
                 <section v-if="released.length" aria-label="Já lançados"
                     class="sm:max-xl:mt-7 xl:border-t xl:border-gray-800 xl:pt-4">
-                    <h2 class="mb-2.5 text-sm text-green-400">Já lançados, ainda na wishlist</h2>
+                    <h2 class="mb-2.5 text-sm text-green-400">Já lançados, ainda não adquiridos</h2>
                     <ul class="scheme-dark max-h-80 space-y-2.5 overflow-y-auto">
                         <li v-for="game in released" :key="game._id">
                             <router-link :to="{ name: 'GamePage', params: { id: game._id } }"
@@ -155,7 +155,7 @@ onMounted(loadGames);
             </aside>
 
             <section :aria-label="'Lançamentos de ' + selectedYear">
-                <p v-if="yearIsEmpty" class="mb-4 text-gray-400">Nenhum lançamento da wishlist em {{ selectedYear }}.</p>
+                <p v-if="yearIsEmpty" class="mb-4 text-gray-400">Nenhum lançamento em {{ selectedYear }}.</p>
 
                 <!-- No celular, os meses sem lançamento ficam ocultos -->
                 <ol class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
