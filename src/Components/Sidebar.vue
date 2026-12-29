@@ -12,7 +12,7 @@ const sidebarItens = ref([
   { path: '/biblioteca', label: 'Biblioteca', icon: 'bi-book' },
   { path: '/colecao', label: 'Coleções', icon: 'bi-collection-play' },
   { path: '/wishlist', label: 'Wishlist', icon: 'bi-star' },
-  { path: '/timeline', label: 'Timeline', icon: 'bi-heart' },
+  { path: '/timeline', label: 'Timeline', icon: 'bi-calendar-event' },
   { path: '/namorada', label: 'Area Namorada', icon: 'bi-heart' }
 ]);
 
