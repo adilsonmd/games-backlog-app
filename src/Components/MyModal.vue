@@ -62,7 +62,7 @@ watch(() => props.isOpen, async (newValue) => {
         <div 
             v-if="isOpen" 
             :class="[
-                'flex flex-col text-gray-200 bg-[#1a1a1a] rounded-xl border border-gray-800 shadow-2xl overflow-hidden',
+                'scheme-dark flex flex-col text-gray-200 bg-[#1a1a1a] rounded-xl border border-gray-800 shadow-2xl overflow-hidden',
                 'w-[95vw]', // Largura quase total no mobile
                 sizeClasses // Aplica max-w-sm, max-w-md ou max-w-2xl
             ]"

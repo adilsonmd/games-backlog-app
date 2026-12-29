@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import MyModal from "@/Components/MyModal.vue";
 import GamesService from '@/services/GamesService';
 import IGDBService from "@/services/IGDBService";
@@ -68,29 +68,76 @@ const getGameDetails = async () => {
     }
 };
 
-const searchIGDBByTitle = async () => {
-    if (!newGame.value.titulo || newGame.value.titulo.trim() === '') {
+// Tipos da IGDB que não são o jogo em si: DLC, expansão, bundle, mod, episódio, temporada, fork, pack e update
+const EXTRA_CONTENT_TYPES = new Set([1, 2, 3, 5, 6, 7, 12, 13, 14]);
+
+const ONLY_GAMES = 'games';
+const ALL = '';
+
+const igdbSearch = ref('');
+const igdbTypeFilter = ref(ONLY_GAMES);
+const igdbPlatformFilter = ref(ALL);
+
+const platformNames = (game) => (game.platforms ?? []).map(x => x.abbreviation).filter(Boolean);
+
+const releaseYear = (game) => game.first_release_date
+    ? new Date(game.first_release_date * 1000).getUTCFullYear()
+    : null;
+
+const isCurrentGame = (game) => Boolean(newGame.value.igdb_id) && Number(newGame.value.igdb_id) === game.igdb_id;
+
+const uniqueSorted = (values) => [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b));
+
+const igdbTypeOptions = computed(() => uniqueSorted(igdbGames.value.map(g => g.game_type?.type)));
+const igdbPlatformOptions = computed(() => uniqueSorted(igdbGames.value.flatMap(platformNames)));
+
+const filteredIGDBGames = computed(() => igdbGames.value.filter(game => {
+    if (igdbTypeFilter.value === ONLY_GAMES) {
+        if (EXTRA_CONTENT_TYPES.has(game.game_type?.id)) return false;
+    } else if (igdbTypeFilter.value !== ALL && game.game_type?.type !== igdbTypeFilter.value) {
+        return false;
+    }
+    return igdbPlatformFilter.value === ALL || platformNames(game).includes(igdbPlatformFilter.value);
+}));
+
+// Não deixa selecionado um jogo que o filtro escondeu
+watch(filteredIGDBGames, (games) => {
+    if (!games.includes(selectedIGDBGame.value)) {
+        selectedIGDBGame.value = games.find(isCurrentGame) ?? null;
+    }
+});
+
+const clearIGDBFilters = () => {
+    igdbTypeFilter.value = ALL;
+    igdbPlatformFilter.value = ALL;
+};
+
+const searchIGDB = async () => {
+    const title = igdbSearch.value.trim();
+    if (!title || isSearchingIGDB.value) return;
+
+    isSearchingIGDB.value = true;
+    igdbPlatformFilter.value = ALL;
+    igdbTypeFilter.value = ONLY_GAMES;
+    igdbGames.value = [];
+
+    try {
+        // 50 é o máximo da API: os filtros são aplicados aqui na tela, sobre esses resultados
+        igdbGames.value = await IGDBService.searchGame(title, 50);
+    } finally {
+        isSearchingIGDB.value = false;
+    }
+};
+
+const openIGDBModal = () => {
+    if (!newGame.value.titulo?.trim()) {
         alert("Título do jogo está vazio. Não é possível buscar no IGDB.");
         return;
     }
 
-    try {
-        isSearchingIGDB.value = true;
-        selectedIGDBGame.value = null;
-        igdbGames.value = [];
-        isIGDBModalOpen.value = true;
-
-        const igdbData = await IGDBService.searchGame(newGame.value.titulo, 10);
-        igdbGames.value = igdbData;
-
-        if (!igdbData || igdbData.length === 0) {
-            alert("Nenhum jogo encontrado no IGDB com esse título.");
-        }
-    } catch (error) {
-        console.error("Erro ao buscar dados do IGDB: ", error);
-    } finally {
-        isSearchingIGDB.value = false;
-    }
+    igdbSearch.value = newGame.value.titulo;
+    isIGDBModalOpen.value = true;
+    searchIGDB();
 };
 
 const handleIGDBSelection = async () => {
@@ -166,7 +213,7 @@ watch(() => props.isOpen, (newVal) => {
                             <input v-model="newGame.igdb_id" type="text" placeholder="0" disabled
                                 class="flex-1 bg-[#252525] border border-gray-700 border-r-0 rounded-l-md px-3 text-sm text-gray-400 outline-none cursor-not-allowed min-w-0">
 
-                            <button @click="searchIGDBByTitle" type="button"
+                            <button @click="openIGDBModal" type="button"
                                 class="text-white px-4 rounded-r-md transition-all flex items-center justify-center border border-gray-700 active:scale-95"
                                 title="Sincronizar com IGDB">
                                 <i class="bi bi-arrow-clockwise"></i>
@@ -304,38 +351,76 @@ watch(() => props.isOpen, (newVal) => {
     </MyModal>
 
 
-    <MyModal :is-open="isIGDBModalOpen" @close="isIGDBModalOpen = false" :title="'Selecionar Jogo do IGDB'"
+    <MyModal :is-open="isIGDBModalOpen" @close="isIGDBModalOpen = false" title="Selecionar jogo da IGDB" size="large"
         key="MODAL_IGDB">
-        <slot>
-            <div class="p-4 max-h-96 overflow-y-auto">
-                <p v-if="isSearchingIGDB" class="text-sm text-gray-400">Buscando na IGDB...</p>
-
-                <template v-else-if="igdbGames && igdbGames.length > 0">
-                    <ul class="space-y-2">
-                        <li v-for="(game, index) in igdbGames" :key="'igdb-' + (game.igdb_id || index)"
-                            class="flex items-center gap-3 p-2 rounded border border-gray-800 hover:border-gray-600">
-                            <input :id="'igdbcheck-' + game.id" type="radio" name="igdb-group" :value="game"
-                                v-model="selectedIGDBGame" class="w-4 h-4 cursor-pointer">
-                            <img v-if="game.coverUrl" :src="game.coverUrl" :alt="game.name"
-                                class="w-10 h-14 object-cover rounded flex-shrink-0" />
-                            <label :for="'igdbcheck-' + game.id" class="cursor-pointer select-none flex-1">
-                                <div class="text-sm font-medium text-gray-200">{{ game.name }}</div>
-                                <div v-if="game.platforms?.length" class="text-gray-400 text-xs">
-                                    {{ game.platforms.map(x => x.abbreviation).filter(Boolean).join(', ') }}
-                                </div>
-                            </label>
-                        </li>
-                    </ul>
-                </template>
-                <p v-else class="text-sm text-gray-500">Nenhum resultado encontrado.</p>
-            </div>
-
-            <div class="flex flex-rol justify-end px-4 pb-2">
-                <button @click="handleIGDBSelection()" :disabled="!selectedIGDBGame"
-                    class="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white px-5 py-2 rounded text-xs font-bold shadow-lg shadow-blue-900/20 transition-all flex items-center gap-2">
-                    Selecionar Jogo
+        <div class="flex flex-col gap-4">
+            <form @submit.prevent="searchIGDB" class="flex gap-2">
+                <input v-model="igdbSearch" type="search" aria-label="Nome do jogo" placeholder="Nome do jogo"
+                    class="min-w-0 flex-1 bg-[#252525] border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 focus:border-blue-500 outline-none placeholder:text-gray-500">
+                <button type="submit" :disabled="isSearchingIGDB || !igdbSearch.trim()"
+                    class="button button-color gap-2 cursor-pointer disabled:opacity-50">
+                    <i class="bi bi-search"></i>Buscar
                 </button>
+            </form>
+
+            <div class="grid grid-cols-2 gap-3">
+                <label class="flex flex-col gap-1.5 text-xs text-gray-400">
+                    Tipo
+                    <select v-model="igdbTypeFilter" :disabled="isSearchingIGDB"
+                        class="min-w-0 bg-[#252525] border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 focus:border-blue-500 outline-none">
+                        <option :value="ONLY_GAMES">Só jogos (sem DLC)</option>
+                        <option :value="ALL">Todos</option>
+                        <option v-for="type in igdbTypeOptions" :key="type" :value="type">{{ type }}</option>
+                    </select>
+                </label>
+                <label class="flex flex-col gap-1.5 text-xs text-gray-400">
+                    Plataforma
+                    <select v-model="igdbPlatformFilter" :disabled="isSearchingIGDB"
+                        class="min-w-0 bg-[#252525] border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 focus:border-blue-500 outline-none">
+                        <option :value="ALL">Todas</option>
+                        <option v-for="plat in igdbPlatformOptions" :key="plat" :value="plat">{{ plat }}</option>
+                    </select>
+                </label>
             </div>
-        </slot>
+
+            <p role="status" class="text-xs text-gray-400">
+                <template v-if="isSearchingIGDB">Buscando na IGDB...</template>
+                <template v-else-if="!igdbGames.length">Nenhum jogo encontrado. Tente outro nome.</template>
+                <template v-else>
+                    Mostrando {{ filteredIGDBGames.length }} de {{ igdbGames.length }}
+                    <button v-if="filteredIGDBGames.length < igdbGames.length" type="button" @click="clearIGDBFilters"
+                        class="ml-2 cursor-pointer text-blue-400 hover:text-blue-300">Mostrar todos</button>
+                </template>
+            </p>
+
+            <ul class="h-80 space-y-2 overflow-y-auto pr-1">
+                <li v-for="game in filteredIGDBGames" :key="game.igdb_id">
+                    <label
+                        class="flex cursor-pointer items-center gap-3 rounded border border-gray-800 p-2 hover:border-gray-600 has-checked:border-blue-500 has-checked:bg-blue-900/20">
+                        <input type="radio" name="igdb-group" :value="game" v-model="selectedIGDBGame"
+                            class="h-4 w-4 flex-none cursor-pointer">
+                        <img v-if="game.coverUrl" :src="game.coverUrl" alt="" loading="lazy"
+                            referrerpolicy="no-referrer" class="h-14 w-10 flex-none rounded object-cover">
+                        <span v-else class="h-14 w-10 flex-none rounded bg-gray-800"></span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-sm font-medium text-gray-200">{{ game.name }}</span>
+                            <span class="block text-xs text-gray-400">
+                                {{ [releaseYear(game), game.game_type?.type, platformNames(game).join(', ')].filter(Boolean).join(' · ') }}
+                            </span>
+                        </span>
+                        <span v-if="isCurrentGame(game)" class="pill blue-pill flex-none">Atual</span>
+                    </label>
+                </li>
+            </ul>
+        </div>
+
+        <template #footer>
+            <button type="button" @click="isIGDBModalOpen = false"
+                class="cursor-pointer px-4 py-2 rounded text-xs font-medium text-gray-400 hover:bg-gray-800">Cancelar</button>
+            <button type="button" @click="handleIGDBSelection()" :disabled="!selectedIGDBGame"
+                class="cursor-pointer bg-blue-600 hover:bg-blue-500 disabled:cursor-default disabled:opacity-50 text-white px-5 py-2 rounded text-xs font-bold">
+                Selecionar jogo
+            </button>
+        </template>
     </MyModal>
 </template>
