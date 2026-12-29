@@ -55,9 +55,10 @@ const handleConfirm = () => {
                         <i class="bi bi-disc w-4"></i>
                         <span>Mídias</span>
                     </div>
-                    <template v-if="game.isMidiaFisica || game.isMidiaDigital">
-                        <span class="text-gray-300 text-sm">{{ game.isMidiaFisica ? 'Fisica' : '' }}</span>
-                        <span class="text-gray-300 text-sm">{{ game.isMidiaDigital ? 'Digital' : '' }}</span>
+                    <template v-if="game.midiaFisica || game.midiaDigital">
+                        <span class="text-gray-300 text-sm">
+                            {{ [game.midiaFisica && 'Física', game.midiaDigital && 'Digital'].filter(Boolean).join(' e ') }}
+                        </span>
                     </template>
                     <span v-else class="text-gray-600 italic text-sm">Empty</span>
 
@@ -106,7 +107,7 @@ const handleConfirm = () => {
             <hr class="border-gray-800 my-4">
 
 
-            <GaleryComponent :game-id="game._id" :igdb-id="game.igdb_id" @image-added="handleImageAdded"></GaleryComponent>
+            <GaleryComponent :game-id="game._id" :igdb-id="game.igdb_id" :titulo="game.titulo" @image-added="handleImageAdded"></GaleryComponent>
 
 
             <hr class="border-gray-800 my-4">

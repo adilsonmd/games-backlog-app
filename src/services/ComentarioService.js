@@ -24,7 +24,7 @@ class ComentarioService {
     }
     async update(id, comentario) {
         try {
-            const response = await axios.put(baseUrl + `/{${id}`, comentario);
+            const response = await axios.put(baseUrl + `/${id}`, comentario);
             return response;
         } catch (erro) {
             console.error(erro);
