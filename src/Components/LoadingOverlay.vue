@@ -1,17 +1,36 @@
 <script setup>
-defineProps({
+import { onUnmounted, ref, watch } from 'vue';
+
+// Carregamentos rápidos terminam antes disso e não chegam a piscar o overlay na tela
+const SHOW_DELAY_MS = 200;
+
+const props = defineProps({
   isLoading: Boolean,
   message: {
     type: String,
     default: 'Carregando jogos...'
   }
 });
+
+const isVisible = ref(false);
+let timer = null;
+
+watch(() => props.isLoading, (isLoading) => {
+  clearTimeout(timer);
+  if (isLoading) {
+    timer = setTimeout(() => { isVisible.value = true; }, SHOW_DELAY_MS);
+  } else {
+    isVisible.value = false;
+  }
+}, { immediate: true });
+
+onUnmounted(() => clearTimeout(timer));
 </script>
 
 <template>
   <Transition name="fade">
     <div 
-      v-if="isLoading" 
+      v-if="isVisible" 
       class="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#121212]/80 backdrop-blur-sm"
     >
       <div class="relative flex items-center justify-center">

@@ -17,7 +17,7 @@ const showLayout = computed(() => isAuthenticated.value && route.name !== 'Login
       <div class="flex">
         <Sidebar v-if="showLayout"></Sidebar>
 
-        <div class="flex-1 overflow-y-auto transition-all duration-300"
+        <div class="flex-1 overflow-y-auto"
              :class="showLayout ? 'pt-20 lg:pt-4 pl-4 lg:pl-0 lg:ml-64' : ''">
           <router-view />
         </div>

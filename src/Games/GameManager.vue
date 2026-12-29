@@ -12,7 +12,7 @@ const route = useRoute();
 const router = useRouter();
 
 const listOfGames = ref([]);
-const isLoading = ref(false);
+const isLoading = ref(true);
 
 const query = ref({
     limit: 25,
@@ -54,12 +54,17 @@ const newGame = ref({
     horasJogadas: 0,
 });
 
-const search = async (search) => {
+// Se o usuário ordenar ou paginar rápido, só a última resposta vale
+let lastRequest = 0;
+
+const fetchGames = async () => {
+    const request = ++lastRequest;
+
     try {
         isLoading.value = true;
-        query.value.search = search
 
         const { games, queryReturn } = await GamesService.getAll(query.value);
+        if (request !== lastRequest) return;
 
         listOfGames.value = games;
         query.value = queryReturn;
@@ -67,8 +72,13 @@ const search = async (search) => {
         console.log("Erro no manager: ", erro);
     }
     finally {
-        isLoading.value = false;
+        if (request === lastRequest) isLoading.value = false;
     }
+}
+
+const search = async (search) => {
+    query.value.search = search;
+    await fetchGames();
 }
 
 /**
@@ -82,26 +92,13 @@ const changeRouteQuery = (page, orderby, direction) => {
 }
 
 const callListOfGames = async () => {
-    try {
-        isLoading.value = true;
-        
-        changeRouteQuery(
-            query.value.page, 
-            query.value.orderby,
-            query.value.direction
-        );
-        
-        const { games, queryReturn } = await GamesService.getAll(query.value);
+    changeRouteQuery(
+        query.value.page,
+        query.value.orderby,
+        query.value.direction
+    );
 
-        listOfGames.value = games;
-        query.value = queryReturn;
-
-    } catch (erro) {
-        console.log("Erro no manager: ", erro);
-    }
-    finally {
-        isLoading.value = false;
-    }
+    await fetchGames();
 }
 
 const closeModal = () => {
@@ -207,7 +204,7 @@ onMounted(async () => {
 
             <h2 class="text-2xl font-bold mb-4">Games</h2>
             <button @click="openCreate()"
-                class="flex items-center gap-2 bg-[#252525] hover:bg-[#323232] text-gray-300 px-3 py-1.5 rounded border border-gray-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all text-xs font-medium">
+                class="flex items-center gap-2 bg-[#252525] hover:bg-[#323232] text-gray-300 px-3 py-1.5 rounded border border-gray-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors text-xs font-medium">
                 <i class="bi bi-plus"></i>Adicionar jogo
             </button>
         </div>
@@ -218,6 +215,7 @@ onMounted(async () => {
         <TableRoot 
             :data="listOfGames"
             :table="table" 
+            :is-loading="isLoading"
             @edit-game="(game) => openEdit(game)" 
             @sort-changed="handleSort"
             @remove-game="(game) => removeGame(game)"

@@ -14,6 +14,10 @@ import { isAuthenticated } from '@/services/session'
 
 const router = createRouter({
   history: createWebHistory(),
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) return savedPosition;
+    return to.path === from.path ? false : { top: 0 };
+  },
   routes: [
   {
     name: "LoginPage",

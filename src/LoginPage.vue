@@ -69,7 +69,7 @@ const handleLogin = async () => {
                 <button 
                     type="submit"
                     :disabled="isLoading"
-                    class="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 disabled:opacity-50 text-white font-bold py-3 rounded-lg transition-all transform active:scale-[0.98]"
+                    class="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 disabled:opacity-50 text-white font-bold py-3 rounded-lg transition-colors transform active:scale-[0.98]"
                 >
                     {{ isLoading ? 'Entrando...' : 'Entrar' }}
                 </button>

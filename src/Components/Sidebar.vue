@@ -55,7 +55,7 @@ const closeSidebar = () => { isOpen.value = false; };
         <li v-for="item in sidebarItens" :key="item.path">
           <router-link :to="item.path" @click="closeSidebar"
             :class="[isActive(item.path) ? 'bg-gray-800 text-blue-400' : 'text-gray-400 hover:bg-gray-800/50 hover:text-gray-200']"
-            class="flex items-center gap-3 px-3 py-2 rounded-md no-underline transition-all group">
+            class="flex items-center gap-3 px-3 py-2 rounded-md no-underline transition-colors group">
             <i
               :class="[item.icon, isActive(item.path) ? 'text-blue-400' : 'text-gray-500 group-hover:text-gray-300']"></i>
             <span class="text-sm font-medium">{{ item.label }}</span>
@@ -67,14 +67,14 @@ const closeSidebar = () => { isOpen.value = false; };
     <div class="p-3 border-t border-gray-800 flex flex-col gap-1">
       <router-link to="/setting"
         :class="[isActive('/setting') ? 'bg-gray-800 text-blue-400' : 'text-gray-400 hover:bg-gray-800/50 hover:text-gray-200']"
-        class="flex items-center gap-3 px-3 py-2 rounded-md no-underline transition-all group">
+        class="flex items-center gap-3 px-3 py-2 rounded-md no-underline transition-colors group">
         <i class="bi bi-gear-fill"
           :class="isActive('/setting') ? 'text-blue-400' : 'text-gray-500 group-hover:text-gray-300'"></i>
         <span class="text-sm font-medium">Configurações</span>
       </router-link>
 
       <button @click="handleLogout"
-        class="flex items-center gap-3 px-3 py-2 rounded-md text-gray-500 hover:bg-red-500/10 hover:text-red-400 transition-all group border-none bg-transparent cursor-pointer text-left w-full">
+        class="flex items-center gap-3 px-3 py-2 rounded-md text-gray-500 hover:bg-red-500/10 hover:text-red-400 transition-colors group border-none bg-transparent cursor-pointer text-left w-full">
         <i class="bi bi-box-arrow-right text-gray-500 group-hover:text-red-400"></i>
         <span class="text-sm font-medium">Sair da conta</span>
       </button>

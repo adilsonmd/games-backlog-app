@@ -17,11 +17,11 @@ const handleKeyboard = (event) => {
 
 onMounted(() => {
 
-    addEventListener("keyup", (event) => handleKeyboard(event));
+    addEventListener("keyup", handleKeyboard);
 });
 
 onUnmounted(() => {
-    removeEventListener("keyup", (event) => handleKeyboard(event));
+    removeEventListener("keyup", handleKeyboard);
 });
 
 </script>
@@ -34,7 +34,7 @@ onUnmounted(() => {
                 <label class="text-[14px] uppercase tracking-wider text-gray-500 font-bold ml-1">Buscar</label>
 
                 <input id="quickSearchInput" type="text" placeholder="Buscar.."
-                    class="text-[14px] bg-[#252525] border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 focus:border-blue-500 outline-none transition-all placeholder:text-gray-600">
+                    class="text-[14px] bg-[#252525] border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 focus:border-blue-500 outline-none transition-colors placeholder:text-gray-600">
             </div>
         </div>
     </div>

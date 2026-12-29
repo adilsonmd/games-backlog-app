@@ -1,7 +1,6 @@
 <script setup>
-import PsnService from '@/services/PsnService';
-import SteamService from '@/services/SteamService';
 import { onMounted, ref } from 'vue';
+import { getPlayingNow, isSameGame } from '@/services/PresenceService';
 
 const props = defineProps({
     game: {
@@ -10,58 +9,11 @@ const props = defineProps({
     }
 });
 
-const isLoadingGame = ref(false);
-
-const getSteamPlayerSummary = async () => {
-    try {
-        const playerData = await SteamService.getPlayerSummary();
-        let gameName = playerData.response.players.player[0]?.gameextrainfo || null;
-        let gameId = playerData.response.players.player[0]?.steamid || null;
-
-        if (gameName && gameId) {
-            if(props.game.titulo.toLowerCase() === gameName.toLowerCase() || props.game.steam_id == gameId) {
-                props.game.isPlaying = true;
-            }
-        }
-    } catch (error) {
-        console.error("Erro ao buscar dados do Steam: ", error);
-        return null;
-    }
-};
-
-const getPsnPlayerSummary = async () => {
-    try {
-        const playerData = await PsnService.getPlayerSummary();
-
-        if (!playerData) {
-            return;
-        }
-
-        // Checando se há dados no retorno;
-        if (playerData.basicPresence.availability === "unavailable")
-            return;
-
-        let gameName = playerData.basicPresence?.gameTitleInfoList[0]?.titleName || null;
-        let gameId = playerData.basicPresence?.gameTitleInfoList[0]?.npTitleId || null
-
-        gameId = gameId.replace("_", "");
-        if (props.game.titulo.toLowerCase() === gameName.toLowerCase() || props.game.psn_id == gameId) {
-            props.game.isPlaying = true;
-        }
-
-    } catch (error) {
-        console.error("Erro ao buscar dados do PSN: ", error);
-        return null;
-    }
-};
+const isLoadingGame = ref(true);
 
 onMounted(async () => {
-    isLoadingGame.value = true;
-
-    await getSteamPlayerSummary();
-
-    await getPsnPlayerSummary();
-
+    const playing = await getPlayingNow();
+    props.game.isPlaying = playing.some(item => isSameGame(props.game, item));
     isLoadingGame.value = false;
 });
 

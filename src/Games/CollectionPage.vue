@@ -354,7 +354,7 @@ onMounted(async () => {
 
         <!-- Toast Notification -->
         <div v-if="notification.show" 
-             class="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-lg border shadow-xl text-sm transition-all transform animate-bounce-short"
+             class="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-lg border shadow-xl text-sm transition-colors transform animate-bounce-short"
              :class="{
                 'bg-emerald-950/90 text-emerald-200 border-emerald-700': notification.type === 'success',
                 'bg-red-950/90 text-red-200 border-red-700': notification.type === 'error',
@@ -400,7 +400,7 @@ onMounted(async () => {
                 </button>
                 <button 
                     @click="openCreateModal"
-                    class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-md text-xs font-semibold shadow-md transition-all cursor-pointer">
+                    class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-md text-xs font-semibold shadow-md transition-colors cursor-pointer">
                     <i class="bi bi-folder-plus text-sm"></i>
                     <span>Nova Coleção</span>
                 </button>
@@ -447,7 +447,7 @@ onMounted(async () => {
                     v-model="filterText" 
                     type="text" 
                     placeholder="Filtrar pastas de coleções por nome..."
-                    class="w-full bg-[#1a1a1a] border border-gray-800 focus:border-blue-500 rounded-lg pl-9 pr-4 py-2 text-sm text-gray-200 placeholder:text-gray-500 outline-none transition-all">
+                    class="w-full bg-[#1a1a1a] border border-gray-800 focus:border-blue-500 rounded-lg pl-9 pr-4 py-2 text-sm text-gray-200 placeholder:text-gray-500 outline-none transition-colors">
                 <button 
                     v-if="filterText" 
                     @click="filterText = ''" 
@@ -477,7 +477,7 @@ onMounted(async () => {
             </div>
             <button 
                 @click="openCreateModal"
-                class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer">
+                class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer">
                 <i class="bi bi-plus-lg"></i> Criar Primeira Coleção
             </button>
         </div>
@@ -494,7 +494,7 @@ onMounted(async () => {
             <div 
                 v-for="cc in filteredCollections" 
                 :key="cc._id" 
-                class="bg-[#181818] border transition-all duration-200 rounded-xl overflow-hidden shadow-sm"
+                class="bg-[#181818] border transition-colors duration-200 rounded-xl overflow-hidden shadow-sm"
                 :class="cc.isExpanded ? 'border-gray-700 ring-1 ring-white/5' : 'border-gray-800/80 hover:border-gray-700'">
 
                 <!-- Folder Header (Clickable Accordion) -->
@@ -536,7 +536,7 @@ onMounted(async () => {
                     <div class="flex items-center gap-2 self-end sm:self-auto" @click.stop>
                         <button 
                             @click="openAddGameModal(cc, $event)"
-                            class="flex items-center gap-1.5 bg-blue-600/90 hover:bg-blue-600 text-white px-2.5 py-1.5 rounded-md text-xs font-medium transition-all shadow-sm cursor-pointer"
+                            class="flex items-center gap-1.5 bg-blue-600/90 hover:bg-blue-600 text-white px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors shadow-sm cursor-pointer"
                             title="Adicionar jogo do banco a esta coleção">
                             <i class="bi bi-plus-lg"></i>
                             <span class="hidden sm:inline">Adicionar Jogo</span>
@@ -593,7 +593,7 @@ onMounted(async () => {
                             <p class="text-sm text-gray-400">Esta pasta está vazia. Adicione os jogos já cadastrados no seu banco de dados!</p>
                             <button 
                                 @click="openAddGameModal(cc, $event)"
-                                class="flex items-center gap-2 bg-[#252525] hover:bg-[#303030] text-gray-200 px-3 py-1.5 rounded-md text-xs font-medium border border-gray-700 transition-all cursor-pointer">
+                                class="flex items-center gap-2 bg-[#252525] hover:bg-[#303030] text-gray-200 px-3 py-1.5 rounded-md text-xs font-medium border border-gray-700 transition-colors cursor-pointer">
                                 <i class="bi bi-plus-lg text-blue-400"></i> Adicionar Jogo do Banco
                             </button>
                         </div>
@@ -603,7 +603,7 @@ onMounted(async () => {
                             <div 
                                 v-for="(game, gIndex) in cc.games" 
                                 :key="game._id || gIndex"
-                                class="group relative bg-[#1b1b1b] hover:bg-[#222222] border border-gray-800 hover:border-gray-700 rounded-lg p-3 flex gap-3 transition-all">
+                                class="group relative bg-[#1b1b1b] hover:bg-[#222222] border border-gray-800 hover:border-gray-700 rounded-lg p-3 flex gap-3 transition-colors">
                                 
                                 <!-- Cover / Thumbnail -->
                                 <div class="w-14 h-20 rounded bg-[#272727] flex-shrink-0 overflow-hidden relative border border-gray-800">
@@ -611,6 +611,7 @@ onMounted(async () => {
                                         v-if="getGameCover(game)" 
                                         :src="getGameCover(game)" 
                                         :alt="game.titulo"
+                                        loading="lazy" decoding="async"
                                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                                     <div v-else class="w-full h-full flex items-center justify-center text-gray-600">
                                         <i class="bi bi-controller text-xl"></i>
@@ -688,7 +689,7 @@ onMounted(async () => {
                         type="text" 
                         placeholder="Ex: Série Final Fantasy, Resident Evil, Jogos Souls..." 
                         autofocus
-                        class="bg-[#252525] border border-gray-700 focus:border-blue-500 rounded-md px-3 py-2 text-sm text-gray-200 outline-none transition-all placeholder:text-gray-600">
+                        class="bg-[#252525] border border-gray-700 focus:border-blue-500 rounded-md px-3 py-2 text-sm text-gray-200 outline-none transition-colors placeholder:text-gray-600">
                 </div>
             </div>
         </MyModal>
@@ -711,7 +712,7 @@ onMounted(async () => {
                         @keyup.enter="handleUpdateCollection"
                         type="text" 
                         placeholder="Nome da coleção" 
-                        class="bg-[#252525] border border-gray-700 focus:border-blue-500 rounded-md px-3 py-2 text-sm text-gray-200 outline-none transition-all">
+                        class="bg-[#252525] border border-gray-700 focus:border-blue-500 rounded-md px-3 py-2 text-sm text-gray-200 outline-none transition-colors">
                 </div>
             </div>
         </MyModal>
@@ -756,7 +757,7 @@ onMounted(async () => {
                         @input="onSearchInput"
                         type="text" 
                         placeholder="Buscar pelo título do jogo no banco de dados..."
-                        class="w-full bg-[#252525] border border-gray-700 focus:border-blue-500 rounded-lg pl-9 pr-4 py-2 text-sm text-gray-200 placeholder:text-gray-500 outline-none transition-all">
+                        class="w-full bg-[#252525] border border-gray-700 focus:border-blue-500 rounded-lg pl-9 pr-4 py-2 text-sm text-gray-200 placeholder:text-gray-500 outline-none transition-colors">
                 </div>
 
                 <!-- Database Game List Results -->
@@ -818,7 +819,7 @@ onMounted(async () => {
                             <button 
                                 v-else 
                                 @click="handleAddGameToCollection(game)"
-                                class="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded text-xs font-semibold shadow-sm transition-all cursor-pointer">
+                                class="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded text-xs font-semibold shadow-sm transition-colors cursor-pointer">
                                 <i class="bi bi-plus-lg"></i> Adicionar
                             </button>
                         </div>

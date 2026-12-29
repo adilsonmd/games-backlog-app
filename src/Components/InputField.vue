@@ -21,7 +21,7 @@
         <!-- v-model="newGame.psn_id" -->
         <input 
         type="text" :placeholder="props.field.placeholder"
-        class="bg-[#252525] border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 focus:border-blue-500 outline-none transition-all placeholder:text-gray-600">
+        class="bg-[#252525] border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 focus:border-blue-500 outline-none transition-colors placeholder:text-gray-600">
     </div>
 
 </template>

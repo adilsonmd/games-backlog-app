@@ -77,12 +77,12 @@ watch(() => props.game?._id, () => {
 
 </script>
 <template>
-    <a :href="'/biblioteca/' + game._id"
-        class="bg-[#1a1a1a] rounded-xl overflow-hidden border  transition-all group cursor-pointer"
+    <router-link :to="'/biblioteca/' + game._id"
+        class="bg-[#1a1a1a] rounded-xl overflow-hidden border  transition-colors group cursor-pointer"
         :class="props.playing && props.game?.isPlaying === true ? 'border-green-800 hover:border-green-500' : 'border-gray-800 hover:border-gray-500'">
         
         <div class="relative h-64 bg-[#121212]">
-            <img v-if="coverUrl && !imageFailed" :src="coverUrl" :alt="props.game.titulo" referrerpolicy="no-referrer" @error="handleImageError" class="w-full h-full object-cover">
+            <img v-if="coverUrl && !imageFailed" :src="coverUrl" :alt="props.game.titulo" loading="lazy" decoding="async" referrerpolicy="no-referrer" @error="handleImageError" class="w-full h-full object-cover">
             <div v-else class="w-full h-full flex items-center justify-center text-gray-700">
                 <i class="bi bi-controller text-4xl"></i>
             </div>
@@ -107,5 +107,5 @@ watch(() => props.game?._id, () => {
                 </div>
             </div>
         </div>
-    </a>
+    </router-link>
 </template>

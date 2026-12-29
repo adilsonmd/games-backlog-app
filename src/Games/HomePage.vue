@@ -1,7 +1,6 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue';
-import SteamService from '@/services/SteamService';
-import PsnService from '@/services/PsnService';
+import { getPlayingNow, invalidatePlayingNow } from '@/services/PresenceService';
 import GamesService from '@/services/GamesService';
 
 
@@ -43,13 +42,19 @@ const getDashboardData = async () => {
     }
 }
 
-onMounted(async () => {
-    // Aqui você chamaria sua API para preencher os dados
-    // const response = await axios.get('/api/dashboard/summary');
-    await getDashboardData();
+const getRecentGames = async () => {
+    const playing = await getPlayingNow();
+    recentGames.value = playing.map(game => game.name);
+}
 
-    await getSteamPlayerSummary();
-    await getPsnPlayerSummary();
+const refreshRecentGames = () => {
+    invalidatePlayingNow();
+    return getRecentGames();
+}
+
+onMounted(() => {
+    getDashboardData();
+    getRecentGames();
 });
 </script>
 
@@ -62,7 +67,7 @@ onMounted(async () => {
 
         <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-6 mb-12">
             <div v-for="stat in stats" :key="stat.label"
-                class="bg-[#1a1a1a] border border-gray-800 p-6 rounded-2xl hover:border-gray-700 transition-all shadow-sm">
+                class="bg-[#1a1a1a] border border-gray-800 p-6 rounded-2xl hover:border-gray-700 transition-colors shadow-sm">
                 <div class="flex items-center gap-4">
                     <div :class="[stat.color, 'text-2xl']">
                         <i :class="['bi', stat.icon]"></i>
@@ -81,11 +86,11 @@ onMounted(async () => {
                     <h2 class="text-xl font-bold text-white flex items-center gap-2">
                         <i class="bi bi-play-fill text-blue-500"></i> Jogando Agora
                     </h2>
-                    <button @click="getSteamPlayerSummary"><i class="bi bi-arrow-clockwise"></i></button>
+                    <button @click="refreshRecentGames" aria-label="Atualizar"><i class="bi bi-arrow-clockwise"></i></button>
                 </div>
 
                 <div
-                    class="group relative min-h-[120px] p-5 border-2 border-dashed border-[#1e2329] bg-[#0d1117]/30 rounded-2xl transition-all hover:border-gray-700 hover:bg-[#0d1117]/60">
+                    class="group relative min-h-[120px] p-5 border-2 border-dashed border-[#1e2329] bg-[#0d1117]/30 rounded-2xl transition-colors hover:border-gray-700 hover:bg-[#0d1117]/60">
                     <div v-if="recentGames.length === 0"
                         class="flex flex-col items-center justify-center h-full text-gray-600">
                         <i

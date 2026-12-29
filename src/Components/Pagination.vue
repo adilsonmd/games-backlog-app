@@ -60,7 +60,7 @@ const onSearch = () => {
     <div class="flex flex-wrap items-center gap-3">
 
       <div
-        class="flex items-center flex-grow max-w-md bg-[#252525] border border-gray-700 rounded-md px-3 py-1.5 focus-within:border-blue-500 transition-all">
+        class="flex items-center flex-grow max-w-md bg-[#252525] border border-gray-700 rounded-md px-3 py-1.5 focus-within:border-blue-500 transition-colors">
         <i class="bi bi-search text-gray-500 mr-2"></i>
         <input v-model="searchQuery" type="text"
           class="bg-transparent border-none outline-none text-sm text-gray-200 w-full placeholder-gray-600"
@@ -145,11 +145,11 @@ const onSearch = () => {
 
       <div class="flex gap-2">
         <button @click="changePage(-1)" :disabled="props.query.page === 0"
-          class="flex items-center gap-2 bg-[#252525] hover:bg-[#323232] text-gray-300 px-3 py-1.5 rounded border border-gray-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all text-xs font-medium">
+          class="flex items-center gap-2 bg-[#252525] hover:bg-[#323232] text-gray-300 px-3 py-1.5 rounded border border-gray-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors text-xs font-medium">
           <i class="bi bi-chevron-left"></i> Anterior
         </button>
         <button @click="changePage(1)" :disabled="props.query.lastPage === true"
-          class="flex items-center gap-2 bg-[#252525] hover:bg-[#323232] text-gray-300 px-3 py-1.5 rounded border border-gray-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all text-xs font-medium">
+          class="flex items-center gap-2 bg-[#252525] hover:bg-[#323232] text-gray-300 px-3 py-1.5 rounded border border-gray-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors text-xs font-medium">
           Próximo <i class="bi bi-chevron-right"></i>
         </button>
       </div>

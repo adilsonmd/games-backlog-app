@@ -5,6 +5,7 @@ import { onMounted, ref, provide } from 'vue';
 import GamesService from '@/services/GamesService';
 import PageLayout from '@/Components/PageLayout.vue';
 import CardComponent from '@/Components/CardComponent.vue';
+import { invalidatePlayingNow } from '@/services/PresenceService';
 
 const refreshToken = ref(0);
 const listOfGames = ref([]);
@@ -12,21 +13,14 @@ const listOfPaused = ref([]);
 const columnsLayout = ref("");
 
 const getPlayingGame = async () => {
-    try {
-        const response = await GamesService.getByStatus({statusCompra: 'Adquirido', status: 'Jogando'});
+    const response = await GamesService.getByStatus({statusCompra: 'Adquirido', status: 'Jogando'});
 
-        if (!response) {
-            alert("Não encontrado");
-            return;
-        }
-
-        listOfGames.value = response;
-
-        getPausedGames();
+    if (!response) {
+        alert("Não encontrado");
+        return;
     }
-    catch (error) {
-        alert(error);
-    }
+
+    listOfGames.value = response;
 }
 
 const getPausedGames = async () => {
@@ -36,7 +30,9 @@ const getPausedGames = async () => {
     }
 }
 const callPageInformation = async (refresh = false) => {
-    await getPlayingGame();
+    if (refresh) invalidatePlayingNow();
+
+    await Promise.all([getPlayingGame(), getPausedGames()]);
 
     if (refresh) {
         refreshToken.value += 1;
@@ -75,7 +71,7 @@ provide("columnsLayout", columnsLayout);
 
     <div class="grid gap-4 p-4" :class="columnsLayout">
 
-        <template v-for="game in listOfGames">
+        <template v-for="game in listOfGames" :key="game._id">
             <CardComponent :game="game" :refresh-token="refreshToken" :pause-button="true"></CardComponent>
         </template>
     </div>

@@ -17,7 +17,8 @@ const props = defineProps({
     'table': {
         type:  Array,
         default: () => ([])
-    }
+    },
+    'isLoading': Boolean
 });
 
 const handleEdit = (game) => {
@@ -81,13 +82,13 @@ const obterClassePill = (status) => {
             <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
                 <template v-if="props.data === null || props.data.length == 0">
                     <tr>
-                        <td colspan="4" class="px-4 py-3 text-center text-gray-500">
-                            Nenhum jogo encontrado.
+                        <td colspan="5" class="px-4 py-3 text-center text-gray-500">
+                            {{ props.isLoading ? 'Carregando...' : 'Nenhum jogo encontrado.' }}
                         </td>
                     </tr>
                 </template>
 
-                <tr v-for="(game, index) in props.data" :key="index"
+                <tr v-for="game in props.data" :key="game._id"
                     class="hover:bg-gray-50 dark:hover:bg-[#1e1e1e] transition-colors">
                     <td class="px-4 py-3 font-medium">
                         <router-link :to="'/biblioteca/' + game._id">{{ game.titulo }}</router-link>

@@ -214,7 +214,7 @@ watch(() => props.isOpen, (newVal) => {
                                 class="flex-1 bg-[#252525] border border-gray-700 border-r-0 rounded-l-md px-3 text-sm text-gray-400 outline-none cursor-not-allowed min-w-0">
 
                             <button @click="openIGDBModal" type="button"
-                                class="text-white px-4 rounded-r-md transition-all flex items-center justify-center border border-gray-700 active:scale-95"
+                                class="text-white px-4 rounded-r-md transition flex items-center justify-center border border-gray-700 active:scale-95"
                                 title="Sincronizar com IGDB">
                                 <i class="bi bi-arrow-clockwise"></i>
                             </button>
@@ -227,13 +227,13 @@ watch(() => props.isOpen, (newVal) => {
                                         class="bi bi-info-circle"></i></a></span>
                         </label>
                         <input v-model="newGame.psn_id" type="text" placeholder="Ex: 2841..."
-                            class="bg-[#252525] border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 focus:border-blue-500 outline-none transition-all placeholder:text-gray-600">
+                            class="bg-[#252525] border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 focus:border-blue-500 outline-none transition-colors placeholder:text-gray-600">
                     </div>
                     <div class="flex flex-col gap-1.5">
                         <label class="text-[11px] uppercase tracking-wider text-gray-500 font-bold ml-1">Steam
                             ID</label>
                         <input v-model="newGame.steam_id" type="text" placeholder="Ex: 7656..."
-                            class="bg-[#252525] border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 focus:border-blue-500 outline-none transition-all placeholder:text-gray-600">
+                            class="bg-[#252525] border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 focus:border-blue-500 outline-none transition-colors placeholder:text-gray-600">
                     </div>
                 </div>
 
@@ -241,7 +241,7 @@ watch(() => props.isOpen, (newVal) => {
                     <label class="text-[11px] uppercase tracking-wider text-gray-500 font-bold ml-1">Título do
                         Jogo</label>
                     <input v-model="newGame.titulo" type="text" placeholder="Digite o nome completo..."
-                        class="bg-[#252525] border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 focus:border-blue-500 outline-none transition-all placeholder:text-gray-600">
+                        class="bg-[#252525] border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 focus:border-blue-500 outline-none transition-colors placeholder:text-gray-600">
                 </div>
 
                 <div v-if="newGame.urlImagem" class="flex items-center gap-3 p-2 rounded-md bg-[#252525] border border-gray-700">
@@ -255,7 +255,7 @@ watch(() => props.isOpen, (newVal) => {
 
                     <label class="text-[11px] uppercase tracking-wider text-gray-500 font-bold ml-1">Estado</label>
                     <select v-model="newGame.statusCompra"
-                        class="bg-[#252525] border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 focus:border-blue-500 outline-none transition-all">
+                        class="bg-[#252525] border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 focus:border-blue-500 outline-none transition-colors">
                         <option value="Interesse">Interesse</option>
                         <option value="Wishlist" selected>Wishlist</option>
                         <option value="Pre-venda">Pré-venda</option>
@@ -266,7 +266,7 @@ watch(() => props.isOpen, (newVal) => {
 
                     <label class="text-[11px] uppercase tracking-wider text-gray-500 font-bold ml-1">Estado</label>
                     <select v-model="newGame.status"
-                        class="bg-[#252525] border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 focus:border-blue-500 outline-none transition-all">
+                        class="bg-[#252525] border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 focus:border-blue-500 outline-none transition-colors">
                         <option value="Backlog" selected>Backlog</option>
                         <option value="Jogando">Jogando</option>
                         <option value="Pausado">Pausado</option>
@@ -277,13 +277,13 @@ watch(() => props.isOpen, (newVal) => {
                 <div class="flex flex-col gap-1.5">
                     <label class="text-[11px] uppercase tracking-wider text-gray-500 font-bold ml-1">Lançamento</label>
                     <input v-model="newGame.lancamento" type="date"
-                        class="bg-[#252525] border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 focus:border-blue-500 outline-none transition-all">
+                        class="bg-[#252525] border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 focus:border-blue-500 outline-none transition-colors">
                 </div>
                 <div class="flex flex-col gap-1.5">
                     <label class="text-[11px] uppercase tracking-wider text-gray-500 font-bold ml-1">Horas
                         Jogadas</label>
                     <input v-model.number="newGame.horasJogadas" type="number"
-                        class="w-32 bg-[#252525] border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 focus:border-blue-500 outline-none transition-all">
+                        class="w-32 bg-[#252525] border border-gray-700 rounded-md px-3 py-2 text-sm text-gray-200 focus:border-blue-500 outline-none transition-colors">
                 </div>
 
                 <div class="flex flex-col gap-2">
@@ -294,7 +294,7 @@ watch(() => props.isOpen, (newVal) => {
                             <input type="checkbox" :value="plat" v-model="newGame.plataformaAdquirida"
                                 class="hidden peer">
                             <div
-                                class="px-3 py-1 rounded text-xs font-medium border border-gray-700 bg-[#252525] text-gray-400 peer-checked:bg-blue-900/30 peer-checked:text-blue-400 peer-checked:border-blue-500 hover:bg-gray-700 transition-all">
+                                class="px-3 py-1 rounded text-xs font-medium border border-gray-700 bg-[#252525] text-gray-400 peer-checked:bg-blue-900/30 peer-checked:text-blue-400 peer-checked:border-blue-500 hover:bg-gray-700 transition-colors">
                                 {{ plat }}
                             </div>
                         </label>
@@ -305,7 +305,7 @@ watch(() => props.isOpen, (newVal) => {
                     <label class="flex items-center gap-3 cursor-pointer group">
                         <input type="checkbox" v-model="newGame.midiaDigital" class="hidden peer">
                         <div
-                            class="w-8 h-4 bg-gray-700 rounded-full peer-checked:bg-blue-600 relative transition-all after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-3 after:h-3 after:rounded-full after:transition-all peer-checked:after:translate-x-4">
+                            class="w-8 h-4 bg-gray-700 rounded-full peer-checked:bg-blue-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-3 after:h-3 after:rounded-full after:transition-transform peer-checked:after:translate-x-4">
                         </div>
                         <span class="text-xs text-gray-400 font-medium group-hover:text-gray-200">Mídia
                             Digital</span>
@@ -314,7 +314,7 @@ watch(() => props.isOpen, (newVal) => {
                     <label class="flex items-center gap-3 cursor-pointer group">
                         <input type="checkbox" v-model="newGame.midiaFisica" class="hidden peer">
                         <div
-                            class="w-8 h-4 bg-gray-700 rounded-full peer-checked:bg-blue-600 relative transition-all after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-3 after:h-3 after:rounded-full after:transition-all peer-checked:after:translate-x-4">
+                            class="w-8 h-4 bg-gray-700 rounded-full peer-checked:bg-blue-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-3 after:h-3 after:rounded-full after:transition-transform peer-checked:after:translate-x-4">
                         </div>
                         <span class="text-xs text-gray-400 font-medium group-hover:text-gray-200">Mídia
                             Física</span>
@@ -339,11 +339,11 @@ watch(() => props.isOpen, (newVal) => {
         <template #footer>
             <div class="flex gap-2">
                 <button @click="handleClose()"
-                    class="px-4 py-2 rounded text-xs font-medium text-gray-400 hover:bg-gray-800 transition-all">
+                    class="px-4 py-2 rounded text-xs font-medium text-gray-400 hover:bg-gray-800 transition-colors">
                     Cancelar
                 </button>
                 <button @click="props.mode === 'edit' ? handleEditGame() : handleCreateGame()"
-                    class="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2 rounded text-xs font-bold shadow-lg shadow-blue-900/20 transition-all flex items-center gap-2">
+                    class="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2 rounded text-xs font-bold shadow-lg shadow-blue-900/20 transition-colors flex items-center gap-2">
                     <i class="bi bi-plus-lg"></i> {{ props.mode === 'edit' ? 'Editar Jogo' : 'Criar Jogo' }}
                 </button>
             </div>

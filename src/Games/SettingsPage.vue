@@ -213,21 +213,21 @@ onMounted(async () => {
 
         <div class="flex flex-row space-x-4 mb-4">
             <div class="form-group">
-                <button @click="syncSteam" class="flex items-center gap-2 bg-gray-100 dark:bg-[#252525] hover:bg-gray-200 dark:hover:bg-[#2d2d2d] border border-gray-300 dark:border-gray-700 px-4 py-2 rounded-md transition-all" :disabled="isLoading">Sync Steam Account
+                <button @click="syncSteam" class="flex items-center gap-2 bg-gray-100 dark:bg-[#252525] hover:bg-gray-200 dark:hover:bg-[#2d2d2d] border border-gray-300 dark:border-gray-700 px-4 py-2 rounded-md transition-colors" :disabled="isLoading">Sync Steam Account
                     <span v-if="steamSynced" class="ml-2">✅</span>
                     <span v-else class="ml-2"><i class="bi bi-arrow-repeat"></i></span>
                 </button>
             </div>
 
             <div class="form-group">
-                <button @click="syncPsn" class="flex items-center gap-2 bg-gray-100 dark:bg-[#252525] hover:bg-gray-200 dark:hover:bg-[#2d2d2d] border border-gray-300 dark:border-gray-700 px-4 py-2 rounded-md transition-all" :disabled="isLoading">Sync Playstation Account
+                <button @click="syncPsn" class="flex items-center gap-2 bg-gray-100 dark:bg-[#252525] hover:bg-gray-200 dark:hover:bg-[#2d2d2d] border border-gray-300 dark:border-gray-700 px-4 py-2 rounded-md transition-colors" :disabled="isLoading">Sync Playstation Account
                     <span v-if="psnSynced" class="ml-2">✅</span>
                     <span v-else class="ml-2"><i class="bi bi-arrow-repeat"></i></span>
                 </button>
             </div>
 
             <div class="form-group">
-                <button @click="openModalConfirmacao" class="flex items-center gap-2 bg-gray-100 dark:bg-[#252525] hover:bg-gray-200 dark:hover:bg-[#2d2d2d] border border-gray-300 dark:border-gray-700 px-4 py-2 rounded-md transition-all">
+                <button @click="openModalConfirmacao" class="flex items-center gap-2 bg-gray-100 dark:bg-[#252525] hover:bg-gray-200 dark:hover:bg-[#2d2d2d] border border-gray-300 dark:border-gray-700 px-4 py-2 rounded-md transition-colors">
                     Remover Duplicados
                 </button>
             </div>
